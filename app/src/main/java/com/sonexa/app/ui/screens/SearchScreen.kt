@@ -31,8 +31,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -53,6 +56,8 @@ import com.sonexa.app.ui.viewmodel.SearchViewModel
 
 @Composable
 fun SearchScreen(
+    initialSearchActive: Boolean = true,
+    searchTriggerToken: Int = 0,
     onOpenVoiceSearch: () -> Unit = {},
     searchViewModel: SearchViewModel = viewModel(),
     playbackViewModel: PlaybackViewModel? = null,
@@ -65,12 +70,15 @@ fun SearchScreen(
     onOpenLiveEvents: () -> Unit = {},
     onOpenIPop: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
+    onNavigateBackToHome: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
     var query by remember { mutableStateOf("") }
-    var isSearchActive by remember { mutableStateOf(false) }
+    var isSearchActive by remember { mutableStateOf(initialSearchActive) }
     var showVoiceSheet by remember { mutableStateOf(false) }
 
     val searchState by searchViewModel.uiState.collectAsState()
@@ -85,13 +93,37 @@ fun SearchScreen(
         searchViewModel.loadDynamicCategories()
     }
 
-    androidx.activity.compose.BackHandler(enabled = isSearchActive || query.isNotBlank()) {
+    LaunchedEffect(searchTriggerToken) {
+        if (searchTriggerToken > 0) {
+            isSearchActive = true
+            kotlinx.coroutines.delay(120)
+            runCatching {
+                focusRequester.requestFocus()
+                keyboardController?.show()
+            }
+        }
+    }
+
+    LaunchedEffect(isSearchActive) {
+        if (isSearchActive) {
+            kotlinx.coroutines.delay(120)
+            runCatching {
+                focusRequester.requestFocus()
+                keyboardController?.show()
+            }
+        }
+    }
+
+    androidx.activity.compose.BackHandler(enabled = true) {
         if (query.isNotBlank()) {
             query = ""
             searchViewModel.onSearchQueryChanged("")
-        } else {
+        } else if (isSearchActive) {
             isSearchActive = false
             focusManager.clearFocus()
+            keyboardController?.hide()
+        } else {
+            onNavigateBackToHome()
         }
     }
 
@@ -260,10 +292,14 @@ fun SearchScreen(
                 ) {
                     IconButton(
                         onClick = {
-                            isSearchActive = false
-                            query = ""
-                            searchViewModel.onSearchQueryChanged("")
-                            focusManager.clearFocus()
+                            if (query.isNotBlank()) {
+                                query = ""
+                                searchViewModel.onSearchQueryChanged("")
+                            } else {
+                                isSearchActive = false
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
+                            }
                         },
                         modifier = Modifier.size(36.dp)
                     ) {
@@ -294,12 +330,17 @@ fun SearchScreen(
                             cursorBrush = SolidColor(SpotifyGreen),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                            modifier = Modifier.fillMaxWidth(),
+                            keyboardActions = KeyboardActions(onSearch = {
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
+                            }),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester),
                             decorationBox = { innerTextField ->
                                 if (query.isEmpty()) {
                                     Text(
-                                        text = "What do you want to listen to?",
+                                        text = "Search songs, artists, podcasts...",
                                         color = Color(0xFFAAAAAA),
                                         fontSize = 15.sp
                                     )
@@ -353,22 +394,22 @@ fun SearchScreen(
                 )
             }
 
+            val quickMoodChips = remember {
+                listOf(
+                    "🔥 Trending" to "Top Trending Songs India",
+                    "📚 Audiobooks" to "Audiobooks Classics Munshi Premchand",
+                    "💖 Romance" to "Romantic Hindi Love Songs",
+                    "⚡ High Energy" to "High Energy Workout Songs",
+                    "🎧 Lo-Fi Chill" to "Lo-Fi Bollywood Beats",
+                    "🪩 Party Hits" to "Bollywood Party Songs",
+                    "🌿 Acoustic" to "Acoustic Hindi Songs",
+                    "🧘 Alpha Focus" to "Alpha Focus Study Music",
+                    "🚗 Drive Mode" to "Road Trip Songs Hindi"
+                )
+            }
+
             // Main Content Area
             if (!isSearchActive && query.isBlank()) {
-                val quickMoodChips = remember {
-                    listOf(
-                        "🔥 Trending" to "Top Trending Songs India",
-                        "📚 Audiobooks" to "Audiobooks Classics Munshi Premchand",
-                        "💖 Romance" to "Romantic Hindi Love Songs",
-                        "⚡ High Energy" to "High Energy Workout Songs",
-                        "🎧 Lo-Fi Chill" to "Lo-Fi Bollywood Beats",
-                        "🪩 Party Hits" to "Bollywood Party Songs",
-                        "🌿 Acoustic" to "Acoustic Hindi Songs",
-                        "🧘 Alpha Focus" to "Alpha Focus Study Music",
-                        "🚗 Drive Mode" to "Road Trip Songs Hindi"
-                    )
-                }
-
                 // Browse Home (Quick Chips + 2x2 Hero categories + Discover + Browse All)
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -784,28 +825,99 @@ fun SearchScreen(
                         }
                     }
 
+                    item {
+                        Text(
+                            text = "Trending Genres & Vibes",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 6.dp)
+                        )
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp)
+                        ) {
+                            items(quickMoodChips) { (moodText, genreQuery) ->
+                                val isTrending = moodText.contains("Trending")
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(
+                                            if (isTrending) Color(0xFF2A0D15) else AppleMaterials.glassFill
+                                        )
+                                        .border(
+                                            1.dp,
+                                            if (isTrending) Color(0xFFFE2C55).copy(alpha = 0.85f) else AppleMaterials.subtleBorder,
+                                            RoundedCornerShape(20.dp)
+                                        )
+                                        .appleBounce {
+                                            query = genreQuery
+                                            searchViewModel.onSearchQueryChanged(genreQuery)
+                                        }
+                                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                                ) {
+                                    Text(
+                                        text = moodText,
+                                        style = AppleType.footnoteBold,
+                                        color = if (isTrending) Color(0xFFFF8FA3) else Color.White
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     if (recents.isEmpty()) {
                         item {
-                            Box(
+                            val popularSearches = listOf(
+                                "Arijit Singh",
+                                "Top Trending Hindi Hits",
+                                "Diljit Dosanjh",
+                                "Shreya Ghoshal",
+                                "Anirudh Ravichander",
+                                "Bollywood Party Hits",
+                                "Romantic Melodies",
+                                "Lo-Fi Midnight Vibes"
+                            )
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 60.dp),
-                                contentAlignment = Alignment.Center
+                                    .padding(vertical = 12.dp)
                             ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("🔍", fontSize = 40.sp)
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    Text(
-                                        text = "Nothing searched yet",
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White
-                                    )
-                                    Text(
-                                        text = "Your recent tracks & artists appear here",
-                                        fontSize = 13.sp,
-                                        color = Color(0xFFA19BAE)
-                                    )
+                                Text(
+                                    text = "Popular Searches",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(bottom = 10.dp)
+                                )
+                                popularSearches.forEach { popQuery ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .clickable {
+                                                query = popQuery
+                                                searchViewModel.onSearchQueryChanged(popQuery)
+                                            }
+                                            .padding(vertical = 10.dp, horizontal = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.TrendingUp,
+                                            contentDescription = null,
+                                            tint = SpotifyGreen,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Text(
+                                            text = popQuery,
+                                            color = Color.White,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -945,7 +1057,7 @@ fun SearchScreen(
                                                                 fontWeight = FontWeight.Bold,
                                                                 color = Color.White,
                                                                 maxLines = 1,
-                                                                overflow = TextOverflow.Ellipsis
+                                                                modifier = Modifier.spotifySongMarquee()
                                                             )
                                                             Spacer(modifier = Modifier.height(3.dp))
                                                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1211,7 +1323,7 @@ fun SearchScreen(
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White,
                                                 maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
+                                                modifier = Modifier.spotifySongMarquee()
                                             )
                                             Spacer(modifier = Modifier.height(2.dp))
                                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1800,7 +1912,7 @@ private fun RecentSearchRow(
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    modifier = Modifier.spotifySongMarquee()
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Row(

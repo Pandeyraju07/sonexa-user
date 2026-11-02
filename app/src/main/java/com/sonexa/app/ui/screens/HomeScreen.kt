@@ -177,6 +177,7 @@ fun HomeScreen(
     val avatarInitial = userDisplayName.firstOrNull()?.uppercase() ?: "U"
     val avatarPhotoUrl = currentUserAvatar.takeIf { it.isNotBlank() } ?: sessionManager.profilePicUrl.orEmpty()
     var showVoiceAssistantSheet by remember { mutableStateOf(false) }
+    var searchTriggerToken by remember { mutableStateOf(0) }
 
     Box(
         modifier = modifier
@@ -202,7 +203,10 @@ fun HomeScreen(
                             "I-Pop" -> onOpenIPop()
                         }
                     },
-                    onOpenSearchTab = { selectedNavTab = "Search" },
+                    onOpenSearchTab = {
+                        searchTriggerToken++
+                        selectedNavTab = "Search"
+                    },
                     onOpenVoiceAssistant = { showVoiceAssistantSheet = true },
                     onOpenNotifications = onOpenNotifications,
                     onOpenSettings = onOpenSettings,
@@ -228,6 +232,8 @@ fun HomeScreen(
             }
 
             "Search" -> SearchScreen(
+                initialSearchActive = true,
+                searchTriggerToken = searchTriggerToken,
                 playbackViewModel = playbackViewModel,
                 onOpenFullPlayer = onOpenFullPlayer,
                 onOpenArtistProfile = onOpenArtist,
@@ -237,7 +243,8 @@ fun HomeScreen(
                 onOpenAudiobookDetail = onOpenAudiobookDetail,
                 onOpenLiveEvents = onOpenLiveEvents,
                 onOpenIPop = onOpenIPop,
-                onOpenProfile = { showProfileDrawer = true }
+                onOpenProfile = { showProfileDrawer = true },
+                onNavigateBackToHome = { selectedNavTab = "Home" }
             )
 
             "Audiobooks" -> AudiobooksHubScreen(
@@ -324,7 +331,12 @@ fun HomeScreen(
 
             ZyneraBottomNavigationBar(
                 selectedTab = selectedNavTab,
-                onSelectTab = { selectedNavTab = it }
+                onSelectTab = { tab ->
+                    if (tab == "Search") {
+                        searchTriggerToken++
+                    }
+                    selectedNavTab = tab
+                }
             )
         }
 
@@ -928,7 +940,7 @@ private fun HomeStickyMiniPlayer(
                     style = AppleType.subheadlineBold,
                     color = Color.White,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    modifier = Modifier.spotifySongMarquee()
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isAudiobookMode) {

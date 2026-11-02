@@ -1117,7 +1117,7 @@ private fun AppleMediaCard(
             style = AppleType.subheadlineBold,
             color = Color.White,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            modifier = Modifier.spotifySongMarquee()
         )
         Text(
             text = subtitle,

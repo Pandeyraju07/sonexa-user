@@ -328,7 +328,7 @@ fun AudiobookPlayerScreen(
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        modifier = Modifier.spotifySongMarquee()
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(

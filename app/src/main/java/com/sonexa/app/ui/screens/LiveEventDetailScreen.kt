@@ -431,7 +431,8 @@ fun LiveEventDetailScreen(
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = Color.White,
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        modifier = Modifier.spotifySongMarquee()
                                     )
                                     Text(
                                         text = "${track.artist} • ${track.durationLabel}",

@@ -514,7 +514,7 @@ fun PlaylistDetailScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = if (isCurrent) SpotifyGreen else Color.White,
                                             maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            modifier = Modifier.spotifySongMarquee()
                                         )
                                         Text(
                                             text = track.artist,
@@ -961,7 +961,7 @@ private fun AddSongsSearchBottomSheet(
                                         fontWeight = FontWeight.SemiBold,
                                         color = Color.White,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        modifier = Modifier.spotifySongMarquee()
                                     )
                                     Text(
                                         text = track.artist,

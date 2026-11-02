@@ -442,7 +442,7 @@ fun IPopHubScreen(
                                     fontWeight = FontWeight.Bold,
                                     color = if (isPlayingThis) IPopPink else Color.White,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    modifier = Modifier.spotifySongMarquee()
                                 )
                                 Text(
                                     text = "${track.artist} • ${track.album.orEmpty()}",

@@ -341,8 +341,15 @@ fun ArtistProfileScreen(
                                         contentScale = ContentScale.Crop
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
-                                        Text(text = track.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SonexaTextWhite, maxLines = 1)
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = track.title,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = SonexaTextWhite,
+                                            maxLines = 1,
+                                            modifier = Modifier.spotifySongMarquee()
+                                        )
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             if (track.versionType != "Original") {
                                                 Box(

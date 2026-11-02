@@ -36,8 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.sonexa.app.data.model.TrackDto
-import com.sonexa.app.ui.theme.SonexaTextMuted
-import com.sonexa.app.ui.theme.SonexaTextWhite
+import com.sonexa.app.ui.theme.*
 import com.sonexa.app.util.SonexaShareHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -140,7 +139,7 @@ fun SongShareBottomSheet(
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            modifier = Modifier.spotifySongMarquee()
                         )
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(

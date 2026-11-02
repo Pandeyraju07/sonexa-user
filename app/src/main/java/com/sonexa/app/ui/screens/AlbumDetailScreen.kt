@@ -237,7 +237,10 @@ fun AlbumDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
                                     Text(
                                         text = "${idx + 1}",
                                         fontSize = 14.sp,
@@ -245,9 +248,22 @@ fun AlbumDetailScreen(
                                         color = SonexaTextMuted,
                                         modifier = Modifier.width(28.dp)
                                     )
-                                    Column {
-                                        Text(text = track.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SonexaTextWhite)
-                                        Text(text = subtitle, fontSize = 12.sp, color = SonexaTextSubtle)
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = track.title,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = SonexaTextWhite,
+                                            maxLines = 1,
+                                            modifier = Modifier.spotifySongMarquee()
+                                        )
+                                        Text(
+                                            text = subtitle,
+                                            fontSize = 12.sp,
+                                            color = SonexaTextSubtle,
+                                            maxLines = 1,
+                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        )
                                     }
                                 }
                                 Icon(

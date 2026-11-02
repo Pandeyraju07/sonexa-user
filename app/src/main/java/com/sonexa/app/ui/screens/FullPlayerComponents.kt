@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.sonexa.app.ui.theme.spotifySongMarquee
 import com.sonexa.app.data.model.AudioQuality
 import com.sonexa.app.data.model.LyricsResponse
 import com.sonexa.app.data.model.TrackDto
@@ -259,7 +260,7 @@ internal fun FullPlayerTrackMeta(
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                modifier = Modifier.spotifySongMarquee()
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
@@ -628,7 +629,7 @@ internal fun FullPlayerUpNextCard(
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        modifier = Modifier.spotifySongMarquee()
                     )
                     Text(
                         text = nextItem?.artist ?: "Tap to view upcoming tracks",

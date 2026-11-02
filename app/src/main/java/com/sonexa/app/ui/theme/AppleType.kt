@@ -2,6 +2,7 @@ package com.sonexa.app.ui.theme
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +17,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -128,3 +130,22 @@ fun Modifier.appleBounce(
             )
         }
 }
+
+/**
+ * Spotify-grade horizontal marquee scrolling for song titles when text exceeds available width.
+ * Pauses initially, smoothly scrolls horizontally across the container, leaves spacing, and loops.
+ */
+fun Modifier.spotifySongMarquee(
+    iterations: Int = Int.MAX_VALUE,
+    repeatDelayMillis: Int = 1200,
+    initialDelayMillis: Int = 1800,
+    spacingDp: Int = 30,
+    velocityDp: Int = 30
+): Modifier = this.basicMarquee(
+    iterations = iterations,
+    animationMode = androidx.compose.foundation.MarqueeAnimationMode.Immediately,
+    repeatDelayMillis = repeatDelayMillis,
+    initialDelayMillis = initialDelayMillis,
+    spacing = androidx.compose.foundation.MarqueeSpacing(spacingDp.dp),
+    velocity = velocityDp.dp
+)

@@ -33,7 +33,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.sonexa.app.data.model.MusicJourneyPhaseItemDto
 import com.sonexa.app.data.model.TrackDto
-import com.sonexa.app.ui.theme.SpotifyGreen
+import com.sonexa.app.ui.theme.*
 import com.sonexa.app.ui.viewmodel.AiIntelligenceViewModel
 import com.sonexa.app.ui.viewmodel.PlaybackViewModel
 
@@ -422,7 +422,7 @@ private fun JourneySectionCard(
                             fontSize = 13.sp,
                             fontWeight = if (isCurrentPlaying) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            modifier = Modifier.spotifySongMarquee()
                         )
                         Text(
                             text = track.artist,
